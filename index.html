@@ -84,6 +84,8 @@ box-shadow:0 16px 30px rgba(59,29,15,.35)}
 .reveal .speech::before{content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%);border:6px solid transparent;border-bottom-color:#d97706;border-top:0}
 .reveal .speaker{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#92400e;margin-top:14px}
 .suspects{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.suspects.hard .suspect{padding:14px 4px}
+.suspects.hard .suspect .nm{font-size:16px}
 .suspect{border:2px dashed #d97706;background:#fffdf6;border-radius:16px;padding:20px 8px;cursor:pointer;text-align:center}
 .suspect svg{width:52px;height:52px;color:#b45309}
 .suspect .nm{font-size:19px;font-weight:900;margin-top:6px;word-break:break-word}
@@ -128,6 +130,14 @@ footer{text-align:center;color:rgba(255,237,184,.75);font-size:12px;margin-top:1
   <div class="seg" id="countSeg">
     <button data-count="4" class="on">4 · Classic</button>
     <button data-count="5">5 · Add Mantri</button>
+  </div>
+  <div id="hardWrap" class="hidden">
+    <label class="fl">Hard mode</label>
+    <div class="seg" id="hardSeg">
+      <button data-hard="0" class="on">Off</button>
+      <button data-hard="1">Hard mode</button>
+    </div>
+    <p class="sub" style="margin-top:8px">Hard mode: Police must pick the Chor from 4 options — even the Police is shown as an option!</p>
   </div>
   <label class="fl">Player names</label>
   <div class="names">
@@ -269,7 +279,7 @@ paintSound();
 
 
 /* ---------- game state ---------- */
-let players=[],scores=[],roles=[],round=1,mode="rounds",modeVal=10,turnIdx=0,revealStep=0,playerCount=4;
+let players=[],scores=[],roles=[],round=1,mode="rounds",modeVal=10,turnIdx=0,revealStep=0,playerCount=4,hardMode=false;
 const $=id=>document.getElementById(id);
 const screens=["scr-setup","scr-pass","scr-reveal","scr-guess","scr-result","scr-winner"];
 function show(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0);}
@@ -279,8 +289,14 @@ document.querySelectorAll("#countSeg button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("#countSeg button").forEach(x=>x.classList.remove("on"));
   b.classList.add("on"); playerCount=+b.dataset.count; SFX.flip();
   $("n4").classList.toggle("hidden",playerCount!==5);
+  $("hardWrap").classList.toggle("hidden",playerCount!==5);
+  if(playerCount!==5){hardMode=false;document.querySelectorAll("#hardSeg button").forEach(x=>x.classList.toggle("on",x.dataset.hard==="0"));}
   $("mantriRule").classList.toggle("hidden",playerCount!==5);
   $("setupTitle").textContent=playerCount+" players, one phone";
+});
+document.querySelectorAll("#hardSeg button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#hardSeg button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); hardMode=b.dataset.hard==="1"; SFX.flip();
 });
 document.querySelectorAll("#lenSeg button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("#lenSeg button").forEach(x=>x.classList.remove("on"));
@@ -358,10 +374,13 @@ $("revealBtn").onclick=()=>{
 function guessScreen(){
   const m=roles.indexOf("police");
   $("guessTitle").textContent=`${players[m]}, who is the Chor?`;
-  const suspects=players.map((_,i)=>i).filter(i=>roles[i]==="mantri"||roles[i]==="dakat"||roles[i]==="chor");
-  $("guessSub").textContent=playerCount===5
-    ?"Tap the Chor to catch him!"
+  const hard=hardMode&&playerCount===5;
+  const suspects=hard?players.map((_,i)=>i).filter(i=>roles[i]!=="raja")
+    :players.map((_,i)=>i).filter(i=>roles[i]==="mantri"||roles[i]==="dakat"||roles[i]==="chor");
+  $("guessSub").textContent=hard
+    ?"Hard mode — tap the Chor to catch him!"
     :"Tap the Chor to catch him!";
+  $("suspects").className="suspects"+(hard?" hard":"");
   $("suspects").innerHTML=suspects.map(i=>
     `<button class="suspect" data-i="${i}">${ICONS.chit}<div class="nm">${esc(players[i])}</div></button>`).join("");
   document.querySelectorAll(".suspect").forEach(b=>b.onclick=()=>judge(+b.dataset.i));
