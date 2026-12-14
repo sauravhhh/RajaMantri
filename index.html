@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Raja Mantri Chor Sipahi — Classic Indian Chit Game</title>
+<meta name="description" content="Play Raja Mantri Chor Sipahi, the classic Indian paper chit game, on one phone with 4 players. Hold to reveal your chit, Mantri catches the Chor!">
+<meta name="theme-color" content="#7c2d12">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#3b1d0f;--paper:#fff7e6;--paper2:#ffedb8;--red:#b91c1c;--orange:#ea580c;--gold:#d97706;--green:#15803d;--blue:#1d4ed8;--bg1:#431407;--bg2:#7c2d12}
+html,body{margin:0;padding:0;min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);
+background:radial-gradient(120% 90% at 50% 0%,#9a3412 0%,var(--bg2) 45%,var(--bg1) 100%);min-height:100dvh}
+.wrap{max-width:480px;margin:0 auto;padding:14px 14px 28px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff7e6}
+.logo{display:flex;align-items:center;gap:10px}
+.logo svg{width:40px;height:40px;flex:none}
+.logo h1{font-size:19px;margin:0;line-height:1.15;letter-spacing:.2px}
+.logo .hi{font-size:13px;opacity:.85;font-weight:600}
+.iconbtn{background:rgba(255,247,230,.14);border:1px solid rgba(255,247,230,.35);color:#fff7e6;
+width:40px;height:40px;border-radius:12px;display:grid;place-items:center;cursor:pointer}
+.iconbtn svg{width:20px;height:20px}
+.card{background:linear-gradient(180deg,var(--paper),#fff2d5);border-radius:20px;padding:18px;
+box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 0 0 1px rgba(124,45,18,.15);margin-top:14px}
+h2{margin:0 0 6px;font-size:22px}
+.sub{margin:0 0 14px;color:#7c4a21;font-size:14px;line-height:1.45}
+label.fl{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#92400e;margin:12px 0 6px}
+input[type=text]{width:100%;padding:12px 14px;border-radius:12px;border:2px solid #e7c98a;background:#fffdf6;
+font-size:16px;color:var(--ink);outline:none}
+input[type=text]:focus{border-color:var(--orange)}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;background:#f3ddae;border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;padding:10px 4px;border-radius:9px;font-size:14px;
+font-weight:700;color:#7c4a21;cursor:pointer}
+.seg button.on{background:#fff7e6;color:var(--red);box-shadow:0 2px 6px rgba(124,45,18,.25)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:800;
+cursor:pointer;margin-top:16px;color:#fff;background:linear-gradient(180deg,#dc2626,#991b1b);
+box-shadow:0 6px 0 #7f1d1d,0 12px 20px rgba(0,0,0,.3);transition:transform .06s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #7f1d1d}
+.btn.alt{background:linear-gradient(180deg,#f59e0b,#d97706);box-shadow:0 6px 0 #92400e,0 12px 20px rgba(0,0,0,.3)}
+.btn.ghost{background:transparent;color:#92400e;box-shadow:inset 0 0 0 2px #e7c98a}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.rule{display:flex;align-items:center;gap:8px;background:#fffdf6;border:1px dashed #e7c98a;border-radius:12px;padding:9px 10px;font-size:13px;font-weight:700}
+.rule svg{width:22px;height:22px;flex:none}
+.rule b{margin-left:auto;color:var(--red)}
+.scorebar{display:flex;gap:8px;margin-top:14px}
+.pchip{flex:1;background:rgba(255,247,230,.13);border:1px solid rgba(255,247,230,.3);border-radius:14px;
+padding:8px 4px;text-align:center;color:#fff7e6;min-width:0}
+.pchip .nm{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pchip .sc{font-size:18px;font-weight:900}
+.pchip.lead{background:#f59e0b;color:#431407;border-color:#fbbf24}
+.roundline{text-align:center;color:#ffedb8;font-weight:700;font-size:13px;margin-top:10px;letter-spacing:.04em}
+.pass{text-align:center;padding:8px 0 2px}
+.pass .who{font-size:15px;color:#92400e;font-weight:700}
+.pass .name{font-size:34px;font-weight:900;margin:4px 0 2px;word-break:break-word}
+.pass .tip{color:#7c4a21;font-size:14px;margin:0}
+.chitwrap{perspective:900px;margin:20px auto 6px;width:min(260px,78vw);aspect-ratio:3/4}
+.chit{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.chit.open{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px;text-align:center;
+box-shadow:0 16px 30px rgba(59,29,15,.35)}
+.face.front{background:repeating-linear-gradient(45deg,#fff7e6 0 14px,#ffedb8 14px 28px);border:2px dashed #d97706}
+.face.front svg{width:64px;height:64px;color:#b45309}
+.face.front .hold{font-weight:900;font-size:17px;color:#92400e}
+.face.front .small{font-size:12px;color:#a16207;font-weight:600}
+.face.back{transform:rotateY(180deg);background:linear-gradient(180deg,#fffdf6,#fff2d5);border:2px solid #e7c98a}
+.face.back svg{width:84px;height:84px}
+.face.back .role{font-size:32px;font-weight:900;line-height:1}
+.face.back .rolehi{font-size:18px;font-weight:700;color:#92400e}
+.face.back .pts{font-size:15px;font-weight:800;color:#fff;padding:4px 14px;border-radius:999px}
+.seen{display:flex;justify-content:center;gap:6px;margin-top:14px}
+.seen i{width:10px;height:10px;border-radius:50%;background:#e7c98a;display:block}
+.seen i.done{background:var(--green)}
+.reveal{text-align:center}
+.reveal svg{width:96px;height:96px}
+.reveal .big{font-size:30px;font-weight:900;margin:6px 0 2px}
+.reveal .line{color:#7c4a21;font-size:15px;margin:0}
+.suspects{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.suspect{border:2px dashed #d97706;background:#fffdf6;border-radius:16px;padding:20px 8px;cursor:pointer;text-align:center}
+.suspect svg{width:52px;height:52px;color:#b45309}
+.suspect .nm{font-size:19px;font-weight:900;margin-top:6px;word-break:break-word}
+.suspect:active{transform:scale(.97)}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+th,td{padding:9px 6px;text-align:left;border-bottom:1px solid #f0dcb2}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#92400e}
+td.r,th.r{text-align:right}
+tr.me td{font-weight:800}
+.delta{font-weight:900}
+.pos{color:var(--green)} .zero{color:#b91c1c}
+.verdict{text-align:center;font-size:21px;font-weight:900;margin:2px 0 4px}
+.verdict.good{color:var(--green)} .verdict.bad{color:var(--red)}
+.hidden{display:none!important}
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+#confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110dvh) rotate(720deg)}}
+footer{text-align:center;color:rgba(255,237,184,.75);font-size:12px;margin-top:16px}
+@media (max-width:360px){.logo h1{font-size:16px}.pass .name{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 48 48" fill="none"><path d="M6 36 L10 14 L19 24 L24 10 L29 24 L38 14 L42 36 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/><rect x="6" y="36" width="36" height="5" rx="2" fill="#b91c1c"/><circle cx="24" cy="29" r="3" fill="#b91c1c"/></svg>
+    <div><h1>Raja Mantri Chor Sipahi</h1><div class="hi">राजा · मंत्री · चोर · सिपाही</div></div>
+  </div>
+  <button class="iconbtn" id="soundBtn" aria-label="Toggle sound"></button>
+</header>
+
+<div id="scorebar" class="hidden">
+  <div class="scorebar" id="chips"></div>
+  <div class="roundline" id="roundline"></div>
+</div>
+
+<!-- SETUP -->
+<section class="card" id="scr-setup">
+  <h2>4 players, one phone</h2>
+  <p class="sub">The classic paper-chit game. Everyone secretly sees their chit, the Raja and Mantri are revealed, and the Mantri must catch the Chor.</p>
+  <label class="fl">Player names</label>
+  <div class="names">
+    <input type="text" id="n0" maxlength="14" value="Player 1">
+    <input type="text" id="n1" maxlength="14" value="Player 2">
+    <input type="text" id="n2" maxlength="14" value="Player 3">
+    <input type="text" id="n3" maxlength="14" value="Player 4">
+  </div>
+  <label class="fl">Match length</label>
+  <div class="seg" id="lenSeg">
+    <button data-mode="rounds" data-val="5">5 rounds</button>
+    <button data-mode="rounds" data-val="10" class="on">10 rounds</button>
+    <button data-mode="target" data-val="5000">First to 5000</button>
+  </div>
+  <div class="rules">
+    <div class="rule"><span data-icon="raja"></span>Raja <b>1000</b></div>
+    <div class="rule"><span data-icon="mantri"></span>Mantri <b>800</b></div>
+    <div class="rule"><span data-icon="sipahi"></span>Sipahi <b>500</b></div>
+    <div class="rule"><span data-icon="chor"></span>Chor <b>0</b></div>
+  </div>
+  <p class="sub" style="margin-top:12px">Mantri guesses right: Mantri keeps 800. Wrong: the Chor steals the Mantri's 800!</p>
+  <button class="btn" id="startBtn">Shuffle the chits</button>
+</section>
+
+<!-- PASS / REVEAL CHIT -->
+<section class="card hidden" id="scr-pass">
+  <div class="pass">
+    <div class="who">Pass the phone to</div>
+    <div class="name" id="passName"></div>
+    <p class="tip">No peeking, others! Press and hold the chit to see your role.</p>
+  </div>
+  <div class="chitwrap">
+    <div class="chit" id="chit">
+      <div class="face front">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="10" y="6" width="28" height="36" rx="3"/><path d="M16 16h16M16 23h16M16 30h10"/></svg>
+        <div class="hold">Hold to reveal</div>
+        <div class="small">Release to hide again</div>
+      </div>
+      <div class="face back" id="chitBack"></div>
+    </div>
+  </div>
+  <div class="seen" id="seenDots"></div>
+  <button class="btn alt hidden" id="seenBtn">I have seen it — pass on</button>
+</section>
+
+<!-- PUBLIC REVEAL -->
+<section class="card hidden" id="scr-reveal">
+  <div class="reveal" id="revealBox"></div>
+  <button class="btn" id="revealBtn">Next</button>
+</section>
+
+<!-- GUESS -->
+<section class="card hidden" id="scr-guess">
+  <h2 id="guessTitle"></h2>
+  <p class="sub">One of these two is the Sipahi, the other is the Chor. Tap the Chor to catch him!</p>
+  <div class="suspects" id="suspects"></div>
+</section>
+
+<!-- ROUND RESULT -->
+<section class="card hidden" id="scr-result">
+  <div class="verdict" id="verdict"></div>
+  <p class="sub" id="verdictSub" style="text-align:center"></p>
+  <table><thead><tr><th>Player</th><th>Role</th><th class="r">Round</th><th class="r">Total</th></tr></thead>
+  <tbody id="resultBody"></tbody></table>
+  <button class="btn" id="nextRoundBtn">Next round</button>
+  <button class="btn ghost" id="endMatchBtn">End match</button>
+</section>
+
+<!-- WINNER -->
+<section class="card hidden" id="scr-winner">
+  <div class="reveal" id="winnerBox"></div>
+  <table><thead><tr><th>#</th><th>Player</th><th class="r">Total</th></tr></thead>
+  <tbody id="finalBody"></tbody></table>
+  <button class="btn" id="againBtn">Play again</button>
+  <button class="btn ghost" id="homeBtn">Change players</button>
+</section>
+
+<footer>The chit game from every Indian childhood</footer>
+</div>
+<div id="confetti"></div>
+
+<script>
+"use strict";
+const ROLES={
+ raja:{name:"Raja",hi:"राजा",pts:1000,color:"#d97706"},
+ mantri:{name:"Mantri",hi:"मंत्री",pts:800,color:"#1d4ed8"},
+ sipahi:{name:"Sipahi",hi:"सिपाही",pts:500,color:"#15803d"},
+ chor:{name:"Chor",hi:"चोर",pts:0,color:"#b91c1c"}
+};
+const ICONS={
+ raja:'<svg viewBox="0 0 48 48" fill="none"><path d="M6 36 L10 14 L19 24 L24 10 L29 24 L38 14 L42 36 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/><rect x="6" y="36" width="36" height="5" rx="2" fill="#b91c1c"/><circle cx="24" cy="29" r="3" fill="#b91c1c"/></svg>',
+ mantri:'<svg viewBox="0 0 48 48" fill="none"><path d="M14 8h20v6c5 2 8 6 8 12v14H6V26c0-6 3-10 8-12z" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/><rect x="14" y="4" width="20" height="6" rx="3" fill="#f59e0b"/><circle cx="24" cy="26" r="5" fill="#fff7e6"/><path d="M14 40h20" stroke="#f59e0b" stroke-width="3"/></svg>',
+ sipahi:'<svg viewBox="0 0 48 48" fill="none"><path d="M24 4l14 5v12c0 10-6 18-14 23C16 39 10 31 10 21V9z" fill="#16a34a" stroke="#14532d" stroke-width="2"/><path d="M24 12v22M16 20h16" stroke="#fff7e6" stroke-width="3" stroke-linecap="round"/></svg>',
+ chor:'<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="17" fill="#374151" stroke="#111827" stroke-width="2"/><path d="M8 20c5-4 11-6 16-6s11 2 16 6c-2 6-7 9-12 9h-8c-5 0-10-3-12-9z" fill="#111827"/><circle cx="17" cy="22" r="2.6" fill="#fff"/><circle cx="31" cy="22" r="2.6" fill="#fff"/><path d="M18 36c4 3 8 3 12 0" stroke="#f59e0b" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>',
+ chit:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="10" y="6" width="28" height="36" rx="3"/><path d="M16 16h16M16 23h16M16 30h10"/></svg>',
+ trophy:'<svg viewBox="0 0 48 48" fill="none"><path d="M14 6h20v10c0 8-4 13-10 13S14 24 14 16z" fill="#f59e0b" stroke="#92400e" stroke-width="2"/><path d="M14 10H7c0 7 3 11 8 12M34 10h7c0 7-3 11-8 12" stroke="#92400e" stroke-width="2.4" fill="none"/><path d="M24 29v6M15 42h18M19 35h10l1 7H18z" fill="#b91c1c"/></svg>',
+ sndOn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 6.5c2.4 3 2.4 8 0 11"/></svg>',
+ sndOff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6"/></svg>'
+};
+document.querySelectorAll("[data-icon]").forEach(el=>{el.innerHTML=ICONS[el.dataset.icon];});
+
+/* ---------- sound (WebAudio synth) ---------- */
+let AC=null, soundOn=localStorage.getItem("rmcs-sound")!=="0";
+function ac(){ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended")AC.resume(); return AC; }
+function tone(f,t0,dur,type,vol,slide){
+  if(!soundOn)return; const c=ac(),o=c.createOscillator(),g=c.createGain();
+  o.type=type||"sine"; o.frequency.setValueAtTime(f,c.currentTime+t0);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,c.currentTime+t0+dur);
+  g.gain.setValueAtTime(0,c.currentTime+t0);
+  g.gain.linearRampToValueAtTime(vol||.18,c.currentTime+t0+.012);
+  g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t0+dur);
+  o.connect(g).connect(c.destination); o.start(c.currentTime+t0); o.stop(c.currentTime+t0+dur+.05);
+}
+function noise(t0,dur,vol,freq){
+  if(!soundOn)return; const c=ac(),len=c.sampleRate*dur,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  const s=c.createBufferSource(); s.buffer=buf;
+  const f=c.createBiquadFilter(); f.type="bandpass"; f.frequency.value=freq||1800; f.Q.value=.8;
+  const g=c.createGain(); g.gain.value=vol||.2;
+  s.connect(f).connect(g).connect(c.destination); s.start(c.currentTime+t0);
+}
+const SFX={
+ shuffle(){for(let i=0;i<6;i++)noise(i*.07,.09,.16,1200+Math.random()*1400);},
+ flip(){noise(0,.14,.22,2600);tone(520,0,.12,"triangle",.08,880);},
+ drum(){for(let i=0;i<14;i++)tone(90+i*4,i*.09,.1,"sine",.22);tone(660,1.3,.35,"triangle",.2);tone(880,1.42,.4,"triangle",.2);},
+ good(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.32,"triangle",.2));noise(.05,.25,.08,4000);},
+ bad(){tone(330,0,.3,"sawtooth",.1,196);tone(196,.22,.45,"sawtooth",.1,147);},
+ win(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.14,.4,"triangle",.22));}
+};
+const soundBtn=document.getElementById("soundBtn");
+function paintSound(){soundBtn.innerHTML=soundOn?ICONS.sndOn:ICONS.sndOff;}
+soundBtn.onclick=()=>{soundOn=!soundOn;localStorage.setItem("rmcs-sound",soundOn?"1":"0");paintSound();if(soundOn)SFX.flip();};
+paintSound();
+
+
+/* ---------- game state ---------- */
+let players=[],scores=[],roles=[],round=1,mode="rounds",modeVal=10,turnIdx=0,revealStep=0;
+const $=id=>document.getElementById(id);
+const screens=["scr-setup","scr-pass","scr-reveal","scr-guess","scr-result","scr-winner"];
+function show(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0);}
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+document.querySelectorAll("#lenSeg button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#lenSeg button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); mode=b.dataset.mode; modeVal=+b.dataset.val; SFX.flip();
+});
+
+function paintScores(){
+  const max=Math.max(...scores);
+  $("chips").innerHTML=players.map((p,i)=>
+    `<div class="pchip${scores[i]===max&&max>0?" lead":""}"><div class="nm">${esc(p)}</div><div class="sc">${scores[i]}</div></div>`).join("");
+  $("roundline").textContent=mode==="rounds"?`Round ${round} of ${modeVal}`:`Round ${round} · First to ${modeVal}`;
+}
+
+$("startBtn").onclick=()=>{
+  players=[0,1,2,3].map(i=>($("n"+i).value.trim()||("Player "+(i+1))).slice(0,14));
+  scores=[0,0,0,0]; round=1;
+  $("scorebar").classList.remove("hidden");
+  startRound();
+};
+
+function startRound(){
+  roles=["raja","mantri","sipahi","chor"];
+  for(let i=roles.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[roles[i],roles[j]]=[roles[j],roles[i]];}
+  turnIdx=0; paintScores(); SFX.shuffle();
+  passScreen();
+}
+
+function passScreen(){
+  $("passName").textContent=players[turnIdx];
+  const r=ROLES[roles[turnIdx]];
+  $("chitBack").innerHTML=`${ICONS[roles[turnIdx]]}<div class="role" style="color:${r.color}">${r.name}</div>
+    <div class="rolehi">${r.hi}</div><div class="pts" style="background:${r.color}">${r.pts} points</div>`;
+  $("chit").classList.remove("open");
+  $("seenBtn").classList.add("hidden");
+  $("seenDots").innerHTML=players.map((_,i)=>`<i class="${i<turnIdx?"done":""}"></i>`).join("");
+  show("scr-pass");
+}
+
+/* hold to reveal */
+const chit=$("chit"); let holding=false,seenOnce=false;
+function holdStart(e){e.preventDefault(); if(holding)return; holding=true;
+  chit.classList.add("open"); SFX.flip();
+  if(!seenOnce){seenOnce=true;setTimeout(()=>$("seenBtn").classList.remove("hidden"),350);}
+}
+function holdEnd(){holding=false;chit.classList.remove("open");}
+chit.addEventListener("pointerdown",holdStart);
+["pointerup","pointerleave","pointercancel"].forEach(ev=>chit.addEventListener(ev,holdEnd));
+chit.addEventListener("contextmenu",e=>e.preventDefault());
+
+$("seenBtn").onclick=()=>{
+  seenOnce=false; turnIdx++;
+  if(turnIdx<4){SFX.flip();passScreen();}
+  else{revealStep=0;publicReveal();}
+};
+
+function publicReveal(){
+  const isRaja=revealStep===0;
+  const idx=roles.indexOf(isRaja?"raja":"mantri");
+  const r=ROLES[roles[idx]];
+  $("revealBox").innerHTML=`${ICONS[roles[idx]]}
+    <div class="big" style="color:${r.color}">${r.name} is ${esc(players[idx])}</div>
+    <p class="line">${isRaja?"राजा कौन है? The Raja takes 1000 points.":"मंत्री, चोर को पकड़ो! Mantri, catch the Chor!"}</p>`;
+  $("revealBtn").textContent=isRaja?"Reveal the Mantri":"Catch the Chor";
+  show("scr-reveal"); SFX.drum();
+}
+$("revealBtn").onclick=()=>{
+  if(revealStep===0){revealStep=1;publicReveal();}
+  else guessScreen();
+};
+
+function guessScreen(){
+  const m=roles.indexOf("mantri");
+  $("guessTitle").textContent=`${players[m]}, who is the Chor?`;
+  const suspects=[0,1,2,3].filter(i=>roles[i]==="sipahi"||roles[i]==="chor");
+  $("suspects").innerHTML=suspects.map(i=>
+    `<button class="suspect" data-i="${i}">${ICONS.chit}<div class="nm">${esc(players[i])}</div></button>`).join("");
+  document.querySelectorAll(".suspect").forEach(b=>b.onclick=()=>judge(+b.dataset.i));
+  show("scr-guess");
+}
+
+function judge(pick){
+  const chor=roles.indexOf("chor"), mantri=roles.indexOf("mantri");
+  const correct=pick===chor;
+  const delta=players.map((_,i)=>{
+    if(roles[i]==="raja")return 1000;
+    if(roles[i]==="sipahi")return 500;
+    if(roles[i]==="mantri")return correct?800:0;
+    return correct?0:800; /* chor */
+  });
+  delta.forEach((d,i)=>scores[i]+=d);
+  paintScores();
+  $("verdict").textContent=correct?"Chor pakda gaya!":"Chor bach gaya!";
+  $("verdict").className="verdict "+(correct?"good":"bad");
+  $("verdictSub").textContent=correct
+    ?`${players[mantri]} caught ${players[chor]} the Chor and keeps 800.`
+    :`${players[mantri]} picked wrong — ${players[chor]} the Chor steals the 800!`;
+  $("resultBody").innerHTML=players.map((p,i)=>
+    `<tr><td>${esc(p)}</td><td style="color:${ROLES[roles[i]].color};font-weight:800">${ROLES[roles[i]].name}</td>
+     <td class="r delta ${delta[i]>0?"pos":"zero"}">+${delta[i]}</td><td class="r"><b>${scores[i]}</b></td></tr>`).join("");
+  const over=(mode==="rounds"&&round>=modeVal)||(mode==="target"&&Math.max(...scores)>=modeVal);
+  $("nextRoundBtn").textContent=over?"See final result":"Next round";
+  show("scr-result");
+  if(correct){SFX.good();confetti();}else SFX.bad();
+  if(navigator.vibrate)navigator.vibrate(correct?[40,60,40]:160);
+  $("nextRoundBtn").onclick=()=>{ if(over)winnerScreen(); else{round++;startRound();} };
+}
+$("endMatchBtn").onclick=winnerScreen;
+
+function winnerScreen(){
+  const order=[0,1,2,3].sort((a,b)=>scores[b]-scores[a]);
+  const w=order[0];
+  $("winnerBox").innerHTML=`${ICONS.trophy}
+    <div class="big" style="color:#d97706">${esc(players[w])} wins!</div>
+    <p class="line">Badhaai ho! Final score ${scores[w]} points.</p>`;
+  $("finalBody").innerHTML=order.map((i,r)=>
+    `<tr class="${r===0?"me":""}"><td>${r+1}</td><td>${esc(players[i])}</td><td class="r"><b>${scores[i]}</b></td></tr>`).join("");
+  show("scr-winner"); SFX.win(); confetti();
+}
+$("againBtn").onclick=()=>{scores=[0,0,0,0];round=1;startRound();};
+$("homeBtn").onclick=()=>{$("scorebar").classList.add("hidden");show("scr-setup");};
+
+function confetti(){
+  const box=$("confetti"),cols=["#dc2626","#f59e0b","#16a34a","#2563eb","#fff7e6"];
+  for(let i=0;i<70;i++){
+    const el=document.createElement("i");
+    el.style.left=Math.random()*100+"vw";
+    el.style.background=cols[i%cols.length];
+    el.style.animationDuration=(1.6+Math.random()*1.6)+"s";
+    el.style.animationDelay=(Math.random()*.5)+"s";
+    box.appendChild(el); setTimeout(()=>el.remove(),3800);
+  }
+}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
