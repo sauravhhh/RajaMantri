@@ -126,19 +126,12 @@ footer{text-align:center;color:rgba(255,237,184,.75);font-size:12px;margin-top:1
 <section class="card" id="scr-setup">
   <h2 id="setupTitle">4 players, one phone</h2>
   <p class="sub">The classic paper-chit game. Everyone secretly sees their chit. The Raja asks "Police, police kon hai?", the Police is revealed, and the Police must catch the Chor.</p>
-  <label class="fl">Players</label>
-  <div class="seg" id="countSeg">
-    <button data-count="4" class="on">4 · Classic</button>
-    <button data-count="5">5 · Add Mantri</button>
+  <label class="fl">Hard mode — extra players</label>
+  <div class="seg" id="extraSeg">
+    <button data-extra="mantri">+ Mantri</button>
+    <button data-extra="rani">+ Rani</button>
   </div>
-  <div id="hardWrap" class="hidden">
-    <label class="fl">Hard mode</label>
-    <div class="seg" id="hardSeg">
-      <button data-hard="0" class="on">Off</button>
-      <button data-hard="1">Hard mode</button>
-    </div>
-    <p class="sub" style="margin-top:8px">Hard mode: Police must pick the Chor from 4 options — even the Police is shown as an option!</p>
-  </div>
+  <p class="sub" style="margin-top:8px">Classic 4: Raja, Dakat, Police, Chor. Add Mantri and/or Rani as extra players — Police must find the Chor among Dakat, Chor and the extra players. More options, harder!</p>
   <label class="fl">Player names</label>
   <div class="names">
     <input type="text" id="n0" maxlength="14" value="Player 1">
@@ -146,6 +139,7 @@ footer{text-align:center;color:rgba(255,237,184,.75);font-size:12px;margin-top:1
     <input type="text" id="n2" maxlength="14" value="Player 3">
     <input type="text" id="n3" maxlength="14" value="Player 4">
     <input type="text" id="n4" maxlength="14" value="Player 5" class="hidden">
+    <input type="text" id="n5" maxlength="14" value="Player 6" class="hidden">
   </div>
   <label class="fl">Match length</label>
   <div class="seg" id="lenSeg">
@@ -157,6 +151,7 @@ footer{text-align:center;color:rgba(255,237,184,.75);font-size:12px;margin-top:1
   <div class="rules">
     <div class="rule"><span data-icon="raja"></span>Raja <b>1000</b></div>
     <div class="rule hidden" id="mantriRule"><span data-icon="mantri"></span>Mantri <b>800</b></div>
+    <div class="rule hidden" id="raniRule"><span data-icon="rani"></span>Rani <b>700</b></div>
     <div class="rule"><span data-icon="dakat"></span>Dakat <b>600</b></div>
     <div class="rule"><span data-icon="police"></span>Police <b>500</b></div>
     <div class="rule"><span data-icon="chor"></span>Chor <b>0</b></div>
@@ -227,6 +222,7 @@ footer{text-align:center;color:rgba(255,237,184,.75);font-size:12px;margin-top:1
 const ROLES={
  raja:{name:"Raja",hi:"राजा",pts:1000,color:"#d97706"},
  mantri:{name:"Mantri",hi:"मंत्री",pts:800,color:"#1d4ed8"},
+ rani:{name:"Rani",hi:"रानी",pts:700,color:"#db2777"},
  police:{name:"Police",hi:"पुलिस",pts:500,color:"#15803d"},
  dakat:{name:"Dakat",hi:"ডাকাত",pts:600,color:"#7c3aed"},
  chor:{name:"Chor",hi:"चोर",pts:0,color:"#b91c1c"}
@@ -234,6 +230,7 @@ const ROLES={
 const ICONS={
  raja:'<svg viewBox="0 0 48 48" fill="none"><path d="M6 36 L10 14 L19 24 L24 10 L29 24 L38 14 L42 36 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/><rect x="6" y="36" width="36" height="5" rx="2" fill="#b91c1c"/><circle cx="24" cy="29" r="3" fill="#b91c1c"/></svg>',
  mantri:'<svg viewBox="0 0 48 48" fill="none"><path d="M14 8h20v6c5 2 8 6 8 12v14H6V26c0-6 3-10 8-12z" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/><rect x="14" y="4" width="20" height="6" rx="3" fill="#f59e0b"/><circle cx="24" cy="26" r="5" fill="#fff7e6"/><path d="M14 40h20" stroke="#f59e0b" stroke-width="3"/></svg>',
+ rani:'<svg viewBox="0 0 48 48" fill="none"><path d="M8 34 L12 16 L20 25 L24 12 L28 25 L36 16 L40 34 Z" fill="#f9a8d4" stroke="#9d174d" stroke-width="2" stroke-linejoin="round"/><rect x="8" y="34" width="32" height="5" rx="2" fill="#db2777"/><circle cx="24" cy="29" r="3" fill="#fff7e6"/><circle cx="12" cy="13" r="2.6" fill="#f59e0b"/><circle cx="24" cy="9" r="2.6" fill="#f59e0b"/><circle cx="36" cy="13" r="2.6" fill="#f59e0b"/></svg>',
  police:'<svg viewBox="0 0 48 48" fill="none"><path d="M24 4l14 5v12c0 10-6 18-14 23C16 39 10 31 10 21V9z" fill="#16a34a" stroke="#14532d" stroke-width="2"/><path d="M24 12v22M16 20h16" stroke="#fff7e6" stroke-width="3" stroke-linecap="round"/></svg>',
  dakat:'<svg viewBox="0 0 48 48" fill="none"><path d="M8 18c2-8 8-13 16-13s14 5 16 13z" fill="#7c3aed" stroke="#4c1d95" stroke-width="2"/><rect x="4" y="17" width="40" height="5" rx="2.5" fill="#4c1d95"/><circle cx="24" cy="33" r="11" fill="#f2c79b" stroke="#92400e" stroke-width="2"/><path d="M13 31c3-3 7-4 11-4s8 1 11 4c-1 4-5 6-11 6s-10-2-11-6z" fill="#1f2937"/><circle cx="19" cy="32" r="1.8" fill="#fff"/><circle cx="29" cy="32" r="1.8" fill="#fff"/><path d="M19 41c3 2 7 2 10 0" stroke="#92400e" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
  chor:'<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="17" fill="#374151" stroke="#111827" stroke-width="2"/><path d="M8 20c5-4 11-6 16-6s11 2 16 6c-2 6-7 9-12 9h-8c-5 0-10-3-12-9z" fill="#111827"/><circle cx="17" cy="22" r="2.6" fill="#fff"/><circle cx="31" cy="22" r="2.6" fill="#fff"/><path d="M18 36c4 3 8 3 12 0" stroke="#f59e0b" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>',
@@ -279,24 +276,21 @@ paintSound();
 
 
 /* ---------- game state ---------- */
-let players=[],scores=[],roles=[],round=1,mode="rounds",modeVal=10,turnIdx=0,revealStep=0,playerCount=4,hardMode=false;
+let players=[],scores=[],roles=[],round=1,mode="rounds",modeVal=10,turnIdx=0,revealStep=0,playerCount=4,addMantri=false,addRani=false;
 const $=id=>document.getElementById(id);
 const screens=["scr-setup","scr-pass","scr-reveal","scr-guess","scr-result","scr-winner"];
 function show(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0);}
 function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
-document.querySelectorAll("#countSeg button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("#countSeg button").forEach(x=>x.classList.remove("on"));
-  b.classList.add("on"); playerCount=+b.dataset.count; SFX.flip();
-  $("n4").classList.toggle("hidden",playerCount!==5);
-  $("hardWrap").classList.toggle("hidden",playerCount!==5);
-  if(playerCount!==5){hardMode=false;document.querySelectorAll("#hardSeg button").forEach(x=>x.classList.toggle("on",x.dataset.hard==="0"));}
-  $("mantriRule").classList.toggle("hidden",playerCount!==5);
+document.querySelectorAll("#extraSeg button").forEach(b=>b.onclick=()=>{
+  if(b.dataset.extra==="mantri")addMantri=!addMantri; else addRani=!addRani;
+  b.classList.toggle("on",b.dataset.extra==="mantri"?addMantri:addRani); SFX.flip();
+  playerCount=4+(addMantri?1:0)+(addRani?1:0);
+  $("n4").classList.toggle("hidden",playerCount<5);
+  $("n5").classList.toggle("hidden",playerCount<6);
+  $("mantriRule").classList.toggle("hidden",!addMantri);
+  $("raniRule").classList.toggle("hidden",!addRani);
   $("setupTitle").textContent=playerCount+" players, one phone";
-});
-document.querySelectorAll("#hardSeg button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("#hardSeg button").forEach(x=>x.classList.remove("on"));
-  b.classList.add("on"); hardMode=b.dataset.hard==="1"; SFX.flip();
 });
 document.querySelectorAll("#lenSeg button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("#lenSeg button").forEach(x=>x.classList.remove("on"));
@@ -318,7 +312,7 @@ $("startBtn").onclick=()=>{
 };
 
 function startRound(){
-  roles=playerCount===5?["raja","mantri","dakat","police","chor"]:["raja","dakat","police","chor"];
+  roles=["raja","dakat","police","chor"]; if(addMantri)roles.push("mantri"); if(addRani)roles.push("rani");
   for(let i=roles.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[roles[i],roles[j]]=[roles[j],roles[i]];}
   turnIdx=0; paintScores(); SFX.shuffle();
   passScreen();
@@ -374,13 +368,12 @@ $("revealBtn").onclick=()=>{
 function guessScreen(){
   const m=roles.indexOf("police");
   $("guessTitle").textContent=`${players[m]}, who is the Chor?`;
-  const hard=hardMode&&playerCount===5;
-  const suspects=hard?players.map((_,i)=>i).filter(i=>roles[i]!=="raja")
-    :players.map((_,i)=>i).filter(i=>roles[i]==="mantri"||roles[i]==="dakat"||roles[i]==="chor");
-  $("guessSub").textContent=hard
+  const suspects=players.map((_,i)=>i).filter(i=>roles[i]!=="raja"&&roles[i]!=="police");
+  for(let i=suspects.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[suspects[i],suspects[j]]=[suspects[j],suspects[i]];}
+  $("guessSub").textContent=(addMantri||addRani)
     ?"Hard mode — tap the Chor to catch him!"
     :"Tap the Chor to catch him!";
-  $("suspects").className="suspects"+(hard?" hard":"");
+  $("suspects").className="suspects";
   $("suspects").innerHTML=suspects.map(i=>
     `<button class="suspect" data-i="${i}">${ICONS.chit}<div class="nm">${esc(players[i])}</div></button>`).join("");
   document.querySelectorAll(".suspect").forEach(b=>b.onclick=()=>judge(+b.dataset.i));
@@ -393,6 +386,7 @@ function judge(pick){
   const delta=players.map((_,i)=>{
     if(roles[i]==="raja")return 1000;
     if(roles[i]==="mantri")return 800;
+    if(roles[i]==="rani")return 700;
     if(roles[i]==="dakat")return 600;
     if(roles[i]==="police")return correct?500:0;
     return correct?0:500; /* chor */
@@ -442,5 +436,5 @@ function confetti(){
 }
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
-<script>window.__CF$cv$params={r:'a69a630a79233b7b',t:'MTc5NzIyMTcyMA==',u:'01a272c322c975279c3244a250c80b83',ut:'ClKaQExbBIa1qkIKHJTzRDCQAZbDqZ4jEYEB8xm8fQslZjAJ5YjZ6HpEJc7AjEZXZpyQx6PZ0JG0YiEmE9-iCI_xiEk43D5a5tWolt0eKjYxCXFkMLXGhJkWOYCNa8Nqosji6b6fu192UZoBXQ9e0ft2ywrx2_c0FbeCsv-xE7CxceleLjB-Zow6-Pnp5eKCbg',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a69a630a79233b7b',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script><script>window.__CF$cv$params={r:'a69a64ba5eff95e9',t:'MTc5NzIyMTc4OQ==',u:'01a272c430c670fcac3d865885ff4bf9',ut:'Ch3r0oa_5DL1RNphn51Zf-ukKaGrREgpo3zJC9ZMGk8cwQNNbDl5ETIHXKaGLIVHR7l53mtRqE4w4gFWDYko0ngUYfL63C_SBqzSex2PwuvlXibo2p9QeLZ74gfjCCt46Mh9-6hrBD4Yyd_7PZrmkqBXBxSHuUDMq4TavlN8dFUgskOjvfx023X_LNhmDBF6xg',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a69a64ba5eff95e9',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script></body>
+<script>window.__CF$cv$params={r:'a69a630a79233b7b',t:'MTc5NzIyMTcyMA==',u:'01a272c322c975279c3244a250c80b83',ut:'ClKaQExbBIa1qkIKHJTzRDCQAZbDqZ4jEYEB8xm8fQslZjAJ5YjZ6HpEJc7AjEZXZpyQx6PZ0JG0YiEmE9-iCI_xiEk43D5a5tWolt0eKjYxCXFkMLXGhJkWOYCNa8Nqosji6b6fu192UZoBXQ9e0ft2ywrx2_c0FbeCsv-xE7CxceleLjB-Zow6-Pnp5eKCbg',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a69a630a79233b7b',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script><script>window.__CF$cv$params={r:'a69a64ba5eff95e9',t:'MTc5NzIyMTc4OQ==',u:'01a272c430c670fcac3d865885ff4bf9',ut:'Ch3r0oa_5DL1RNphn51Zf-ukKaGrREgpo3zJC9ZMGk8cwQNNbDl5ETIHXKaGLIVHR7l53mtRqE4w4gFWDYko0ngUYfL63C_SBqzSex2PwuvlXibo2p9QeLZ74gfjCCt46Mh9-6hrBD4Yyd_7PZrmkqBXBxSHuUDMq4TavlN8dFUgskOjvfx023X_LNhmDBF6xg',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a69a64ba5eff95e9',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script><script>window.__CF$cv$params={r:'a69a6fdc4d3381f1',t:'MTc5NzIyMjI0NQ==',u:'01a272cb25c870c2a68922f232c8ab63',ut:'CttKQxzlBwRVHWKWp-lZKBtRqFc6r6E0n27GNZToWUVhZ1GIcA2nC5lJVAAk86wpRs7GxkKTJMf5y-n4wEddtmbM_X4unvfg9QLnk9gHpm7WkhQyVVr8Vz7iAH4RH11S_YEBurn49feMO8jlQr2yRSEZLJvGAGf8KQwKtYfsa1yjBx5grTRqnX83caOuZMB8GQ',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a69a6fdc4d3381f1',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script></body>
 </html>
