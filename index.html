@@ -185,7 +185,7 @@ footer{text-align:center;color:rgba(255,237,184,.75);font-size:12px;margin-top:1
 <!-- GUESS -->
 <section class="card hidden" id="scr-guess">
   <h2 id="guessTitle"></h2>
-  <p class="sub" id="guessSub">One of these two is the Dakat, the other is the Chor. Tap the Chor to catch him!</p>
+  <p class="sub" id="guessSub">Tap the Chor to catch him!</p>
   <div class="suspects" id="suspects"></div>
 </section>
 
@@ -360,8 +360,8 @@ function guessScreen(){
   $("guessTitle").textContent=`${players[m]}, who is the Chor?`;
   const suspects=players.map((_,i)=>i).filter(i=>roles[i]==="mantri"||roles[i]==="dakat"||roles[i]==="chor");
   $("guessSub").textContent=playerCount===5
-    ?"One of these three is the Mantri, one is the Dakat, one is the Chor. Tap the Chor to catch him!"
-    :"One of these two is the Dakat, the other is the Chor. Tap the Chor to catch him!";
+    ?"Tap the Chor to catch him!"
+    :"Tap the Chor to catch him!";
   $("suspects").innerHTML=suspects.map(i=>
     `<button class="suspect" data-i="${i}">${ICONS.chit}<div class="nm">${esc(players[i])}</div></button>`).join("");
   document.querySelectorAll(".suspect").forEach(b=>b.onclick=()=>judge(+b.dataset.i));
