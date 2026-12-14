@@ -80,6 +80,9 @@ box-shadow:0 16px 30px rgba(59,29,15,.35)}
 .reveal svg{width:96px;height:96px}
 .reveal .big{font-size:30px;font-weight:900;margin:6px 0 2px}
 .reveal .line{color:#7c4a21;font-size:15px;margin:0}
+.reveal .speech{display:inline-block;background:#fff;border:2px solid #d97706;border-radius:16px;padding:10px 18px;margin-top:12px;font-size:20px;font-weight:800;color:#7c2d12;position:relative}
+.reveal .speech::before{content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%);border:6px solid transparent;border-bottom-color:#d97706;border-top:0}
+.reveal .speaker{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#92400e;margin-top:14px}
 .suspects{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .suspect{border:2px dashed #d97706;background:#fffdf6;border-radius:16px;padding:20px 8px;cursor:pointer;text-align:center}
 .suspect svg{width:52px;height:52px;color:#b45309}
@@ -317,17 +320,21 @@ $("seenBtn").onclick=()=>{
 };
 
 function publicReveal(){
-  const isRaja=revealStep===0;
-  const idx=roles.indexOf(isRaja?"raja":"police");
+  const raja=roles.indexOf("raja"), police=roles.indexOf("police");
+  let idx, speaker, line, btn;
+  if(revealStep===0){ idx=raja; speaker=`Raja ${esc(players[raja])} says`; line="Police, police kon hai?"; btn="Reveal the Police"; }
+  else if(revealStep===1){ idx=police; speaker=`Police ${esc(players[police])} says`; line="Main hu!"; btn="Next"; }
+  else { idx=raja; speaker=`Raja ${esc(players[raja])} says to Police`; line="Chor ko pakdo!"; btn="Catch the Chor"; }
   const r=ROLES[roles[idx]];
   $("revealBox").innerHTML=`${ICONS[roles[idx]]}
     <div class="big" style="color:${r.color}">${r.name} is ${esc(players[idx])}</div>
-    <p class="line">${isRaja?"\"Police, police kon hai?\" — the Raja asks. Raja takes 1000 points.":"पुलिस, चोर को पकड़ो! Police, catch the Chor!"}</p>`;
-  $("revealBtn").textContent=isRaja?"Reveal the Police":"Catch the Chor";
+    <div class="speaker">${speaker}</div>
+    <div><span class="speech">&ldquo;${line}&rdquo;</span></div>`;
+  $("revealBtn").textContent=btn;
   show("scr-reveal"); SFX.drum();
 }
 $("revealBtn").onclick=()=>{
-  if(revealStep===0){revealStep=1;publicReveal();}
+  if(revealStep<2){revealStep++;publicReveal();}
   else guessScreen();
 };
 
