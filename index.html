@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Raja Mantri Chor Sipahi — Classic Indian Chit Game</title>
-<meta name="description" content="Play Raja Mantri Chor Sipahi, the classic Indian paper chit game, on one phone with 4 players. Hold to reveal your chit, Mantri catches the Chor!">
+<title>Raja Mantri Chor Police — Classic Indian Chit Game</title>
+<meta name="description" content="Play Raja Mantri Chor Police, the classic Indian paper chit game, on one phone with 4 players. Hold to reveal your chit, Mantri catches the Chor!">
 <meta name="theme-color" content="#7c2d12">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -107,7 +107,7 @@ footer{text-align:center;color:rgba(255,237,184,.75);font-size:12px;margin-top:1
 <header>
   <div class="logo">
     <svg viewBox="0 0 48 48" fill="none"><path d="M6 36 L10 14 L19 24 L24 10 L29 24 L38 14 L42 36 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/><rect x="6" y="36" width="36" height="5" rx="2" fill="#b91c1c"/><circle cx="24" cy="29" r="3" fill="#b91c1c"/></svg>
-    <div><h1>Raja Mantri Chor Sipahi</h1><div class="hi">राजा · मंत्री · चोर · सिपाही</div></div>
+    <div><h1>Raja Mantri Chor Police</h1><div class="hi">राजा · मंत्री · चोर · पुलिस</div></div>
   </div>
   <button class="iconbtn" id="soundBtn" aria-label="Toggle sound"></button>
 </header>
@@ -137,7 +137,7 @@ footer{text-align:center;color:rgba(255,237,184,.75);font-size:12px;margin-top:1
   <div class="rules">
     <div class="rule"><span data-icon="raja"></span>Raja <b>1000</b></div>
     <div class="rule"><span data-icon="mantri"></span>Mantri <b>800</b></div>
-    <div class="rule"><span data-icon="sipahi"></span>Sipahi <b>500</b></div>
+    <div class="rule"><span data-icon="police"></span>Police <b>500</b></div>
     <div class="rule"><span data-icon="chor"></span>Chor <b>0</b></div>
   </div>
   <p class="sub" style="margin-top:12px">Mantri guesses right: Mantri keeps 800. Wrong: the Chor steals the Mantri's 800!</p>
@@ -174,7 +174,7 @@ footer{text-align:center;color:rgba(255,237,184,.75);font-size:12px;margin-top:1
 <!-- GUESS -->
 <section class="card hidden" id="scr-guess">
   <h2 id="guessTitle"></h2>
-  <p class="sub">One of these two is the Sipahi, the other is the Chor. Tap the Chor to catch him!</p>
+  <p class="sub">One of these two is the Police, the other is the Chor. Tap the Chor to catch him!</p>
   <div class="suspects" id="suspects"></div>
 </section>
 
@@ -206,13 +206,13 @@ footer{text-align:center;color:rgba(255,237,184,.75);font-size:12px;margin-top:1
 const ROLES={
  raja:{name:"Raja",hi:"राजा",pts:1000,color:"#d97706"},
  mantri:{name:"Mantri",hi:"मंत्री",pts:800,color:"#1d4ed8"},
- sipahi:{name:"Sipahi",hi:"सिपाही",pts:500,color:"#15803d"},
+ police:{name:"Police",hi:"पुलिस",pts:500,color:"#15803d"},
  chor:{name:"Chor",hi:"चोर",pts:0,color:"#b91c1c"}
 };
 const ICONS={
  raja:'<svg viewBox="0 0 48 48" fill="none"><path d="M6 36 L10 14 L19 24 L24 10 L29 24 L38 14 L42 36 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/><rect x="6" y="36" width="36" height="5" rx="2" fill="#b91c1c"/><circle cx="24" cy="29" r="3" fill="#b91c1c"/></svg>',
  mantri:'<svg viewBox="0 0 48 48" fill="none"><path d="M14 8h20v6c5 2 8 6 8 12v14H6V26c0-6 3-10 8-12z" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/><rect x="14" y="4" width="20" height="6" rx="3" fill="#f59e0b"/><circle cx="24" cy="26" r="5" fill="#fff7e6"/><path d="M14 40h20" stroke="#f59e0b" stroke-width="3"/></svg>',
- sipahi:'<svg viewBox="0 0 48 48" fill="none"><path d="M24 4l14 5v12c0 10-6 18-14 23C16 39 10 31 10 21V9z" fill="#16a34a" stroke="#14532d" stroke-width="2"/><path d="M24 12v22M16 20h16" stroke="#fff7e6" stroke-width="3" stroke-linecap="round"/></svg>',
+ police:'<svg viewBox="0 0 48 48" fill="none"><path d="M24 4l14 5v12c0 10-6 18-14 23C16 39 10 31 10 21V9z" fill="#16a34a" stroke="#14532d" stroke-width="2"/><path d="M24 12v22M16 20h16" stroke="#fff7e6" stroke-width="3" stroke-linecap="round"/></svg>',
  chor:'<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="17" fill="#374151" stroke="#111827" stroke-width="2"/><path d="M8 20c5-4 11-6 16-6s11 2 16 6c-2 6-7 9-12 9h-8c-5 0-10-3-12-9z" fill="#111827"/><circle cx="17" cy="22" r="2.6" fill="#fff"/><circle cx="31" cy="22" r="2.6" fill="#fff"/><path d="M18 36c4 3 8 3 12 0" stroke="#f59e0b" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>',
  chit:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="10" y="6" width="28" height="36" rx="3"/><path d="M16 16h16M16 23h16M16 30h10"/></svg>',
  trophy:'<svg viewBox="0 0 48 48" fill="none"><path d="M14 6h20v10c0 8-4 13-10 13S14 24 14 16z" fill="#f59e0b" stroke="#92400e" stroke-width="2"/><path d="M14 10H7c0 7 3 11 8 12M34 10h7c0 7-3 11-8 12" stroke="#92400e" stroke-width="2.4" fill="none"/><path d="M24 29v6M15 42h18M19 35h10l1 7H18z" fill="#b91c1c"/></svg>',
@@ -282,7 +282,7 @@ $("startBtn").onclick=()=>{
 };
 
 function startRound(){
-  roles=["raja","mantri","sipahi","chor"];
+  roles=["raja","mantri","police","chor"];
   for(let i=roles.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[roles[i],roles[j]]=[roles[j],roles[i]];}
   turnIdx=0; paintScores(); SFX.shuffle();
   passScreen();
@@ -334,7 +334,7 @@ $("revealBtn").onclick=()=>{
 function guessScreen(){
   const m=roles.indexOf("mantri");
   $("guessTitle").textContent=`${players[m]}, who is the Chor?`;
-  const suspects=[0,1,2,3].filter(i=>roles[i]==="sipahi"||roles[i]==="chor");
+  const suspects=[0,1,2,3].filter(i=>roles[i]==="police"||roles[i]==="chor");
   $("suspects").innerHTML=suspects.map(i=>
     `<button class="suspect" data-i="${i}">${ICONS.chit}<div class="nm">${esc(players[i])}</div></button>`).join("");
   document.querySelectorAll(".suspect").forEach(b=>b.onclick=()=>judge(+b.dataset.i));
@@ -346,7 +346,7 @@ function judge(pick){
   const correct=pick===chor;
   const delta=players.map((_,i)=>{
     if(roles[i]==="raja")return 1000;
-    if(roles[i]==="sipahi")return 500;
+    if(roles[i]==="police")return 500;
     if(roles[i]==="mantri")return correct?800:0;
     return correct?0:800; /* chor */
   });
