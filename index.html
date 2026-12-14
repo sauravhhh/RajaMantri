@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Raja Mantri Chor Police — Classic Indian Chit Game</title>
-<meta name="description" content="Play Raja Mantri Chor Police, the classic Indian paper chit game, on one phone with 4 players. Hold to reveal your chit, Mantri catches the Chor!">
+<meta name="description" content="Play Raja Mantri Chor Police, the classic Indian paper chit game, on one phone with 4 players. Hold to reveal your chit, Police catches the Chor!">
 <meta name="theme-color" content="#7c2d12">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -120,7 +120,7 @@ footer{text-align:center;color:rgba(255,237,184,.75);font-size:12px;margin-top:1
 <!-- SETUP -->
 <section class="card" id="scr-setup">
   <h2>4 players, one phone</h2>
-  <p class="sub">The classic paper-chit game. Everyone secretly sees their chit, the Raja and Mantri are revealed, and the Mantri must catch the Chor.</p>
+  <p class="sub">The classic paper-chit game. Everyone secretly sees their chit. The Raja asks "Police, police kon hai?", the Police is revealed, and the Police must catch the Chor.</p>
   <label class="fl">Player names</label>
   <div class="names">
     <input type="text" id="n0" maxlength="14" value="Player 1">
@@ -140,7 +140,7 @@ footer{text-align:center;color:rgba(255,237,184,.75);font-size:12px;margin-top:1
     <div class="rule"><span data-icon="police"></span>Police <b>500</b></div>
     <div class="rule"><span data-icon="chor"></span>Chor <b>0</b></div>
   </div>
-  <p class="sub" style="margin-top:12px">Mantri guesses right: Mantri keeps 800. Wrong: the Chor steals the Mantri's 800!</p>
+  <p class="sub" style="margin-top:12px">Police guesses right: Police keeps 500. Wrong: the Chor steals the Police's 500! Mantri keeps 800 either way.</p>
   <button class="btn" id="startBtn">Shuffle the chits</button>
 </section>
 
@@ -174,7 +174,7 @@ footer{text-align:center;color:rgba(255,237,184,.75);font-size:12px;margin-top:1
 <!-- GUESS -->
 <section class="card hidden" id="scr-guess">
   <h2 id="guessTitle"></h2>
-  <p class="sub">One of these two is the Police, the other is the Chor. Tap the Chor to catch him!</p>
+  <p class="sub">One of these two is the Mantri, the other is the Chor. Tap the Chor to catch him!</p>
   <div class="suspects" id="suspects"></div>
 </section>
 
@@ -318,12 +318,12 @@ $("seenBtn").onclick=()=>{
 
 function publicReveal(){
   const isRaja=revealStep===0;
-  const idx=roles.indexOf(isRaja?"raja":"mantri");
+  const idx=roles.indexOf(isRaja?"raja":"police");
   const r=ROLES[roles[idx]];
   $("revealBox").innerHTML=`${ICONS[roles[idx]]}
     <div class="big" style="color:${r.color}">${r.name} is ${esc(players[idx])}</div>
-    <p class="line">${isRaja?"राजा कौन है? The Raja takes 1000 points.":"मंत्री, चोर को पकड़ो! Mantri, catch the Chor!"}</p>`;
-  $("revealBtn").textContent=isRaja?"Reveal the Mantri":"Catch the Chor";
+    <p class="line">${isRaja?"\"Police, police kon hai?\" — the Raja asks. Raja takes 1000 points.":"पुलिस, चोर को पकड़ो! Police, catch the Chor!"}</p>`;
+  $("revealBtn").textContent=isRaja?"Reveal the Police":"Catch the Chor";
   show("scr-reveal"); SFX.drum();
 }
 $("revealBtn").onclick=()=>{
@@ -332,9 +332,9 @@ $("revealBtn").onclick=()=>{
 };
 
 function guessScreen(){
-  const m=roles.indexOf("mantri");
+  const m=roles.indexOf("police");
   $("guessTitle").textContent=`${players[m]}, who is the Chor?`;
-  const suspects=[0,1,2,3].filter(i=>roles[i]==="police"||roles[i]==="chor");
+  const suspects=[0,1,2,3].filter(i=>roles[i]==="mantri"||roles[i]==="chor");
   $("suspects").innerHTML=suspects.map(i=>
     `<button class="suspect" data-i="${i}">${ICONS.chit}<div class="nm">${esc(players[i])}</div></button>`).join("");
   document.querySelectorAll(".suspect").forEach(b=>b.onclick=()=>judge(+b.dataset.i));
@@ -342,21 +342,21 @@ function guessScreen(){
 }
 
 function judge(pick){
-  const chor=roles.indexOf("chor"), mantri=roles.indexOf("mantri");
+  const chor=roles.indexOf("chor"), police=roles.indexOf("police");
   const correct=pick===chor;
   const delta=players.map((_,i)=>{
     if(roles[i]==="raja")return 1000;
-    if(roles[i]==="police")return 500;
-    if(roles[i]==="mantri")return correct?800:0;
-    return correct?0:800; /* chor */
+    if(roles[i]==="mantri")return 800;
+    if(roles[i]==="police")return correct?500:0;
+    return correct?0:500; /* chor */
   });
   delta.forEach((d,i)=>scores[i]+=d);
   paintScores();
   $("verdict").textContent=correct?"Chor pakda gaya!":"Chor bach gaya!";
   $("verdict").className="verdict "+(correct?"good":"bad");
   $("verdictSub").textContent=correct
-    ?`${players[mantri]} caught ${players[chor]} the Chor and keeps 800.`
-    :`${players[mantri]} picked wrong — ${players[chor]} the Chor steals the 800!`;
+    ?`${players[police]} caught ${players[chor]} the Chor and keeps 500.`
+    :`${players[police]} picked wrong — ${players[chor]} the Chor steals the 500!`;
   $("resultBody").innerHTML=players.map((p,i)=>
     `<tr><td>${esc(p)}</td><td style="color:${ROLES[roles[i]].color};font-weight:800">${ROLES[roles[i]].name}</td>
      <td class="r delta ${delta[i]>0?"pos":"zero"}">+${delta[i]}</td><td class="r"><b>${scores[i]}</b></td></tr>`).join("");
